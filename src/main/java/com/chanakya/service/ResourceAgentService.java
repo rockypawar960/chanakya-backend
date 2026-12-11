@@ -24,6 +24,9 @@ public class ResourceAgentService {
     @Value("${groq.api.key}")
     private String groqApiKey;
 
+    @Value("${groq.model:openai/gpt-oss-120b}")
+    private String groqModel;
+
     private static final String GROQ_URL =
             "https://api.groq.com/openai/v1/chat/completions";
 
@@ -195,13 +198,15 @@ public class ResourceAgentService {
         String requestBody;
         try {
             String fullPrompt = SYSTEM_PROMPT + "\n\n" + userPrompt;
+
             requestBody = String.format(
                     "{\n" +
-                            "  \"model\": \"llama-3.3-70b-versatile\",\n" +
+                            "  \"model\": \"%s\",\n" +
                             "  \"messages\": [{\"role\": \"user\", \"content\": %s}],\n" +
                             "  \"temperature\": 0.2,\n" +
                             "  \"max_tokens\": 3000\n" +
                             "}",
+                    groqModel,
                     objectMapper.writeValueAsString(fullPrompt)
             );
         } catch (Exception e) {
